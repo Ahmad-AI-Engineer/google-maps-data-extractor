@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in &middot; Google Maps Data Viewer</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/auth.css">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  </head>
+  <body class="auth-body">
+    <div class="auth-shell">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <i data-lucide="map-pinned"></i>
+          <div>
+            <span>Google Maps Data Viewer</span>
+            <strong>Sign in</strong>
+          </div>
+        </div>
+
+        <form id="login-form" class="auth-form">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" autocomplete="username" autofocus required>
+
+          <label for="password">Password</label>
+          <div class="key-row">
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <button type="button" id="toggle-password" class="icon-button secondary" title="Show password">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+
+          <button type="submit" class="primary wide-button" id="submit-login">
+            <i data-lucide="log-in"></i>
+            Sign in
+          </button>
+
+          <p id="login-message" class="status">Enter your credentials to continue.</p>
+        </form>
+      </div>
+    </div>
+    <script src="/login.js"></script>
+  </body>
+</html>

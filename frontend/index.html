@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Google Maps Data Viewer</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/auth.css">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="/auth-guard.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="nav-sidebar">
+        <nav class="main-nav" aria-label="Main">
+          <button type="button" class="nav-item active" data-view="scrapper">
+            <i data-lucide="database-zap"></i>
+            Scrapper
+          </button>
+          <button type="button" class="nav-item" data-view="connect-api">
+            <i data-lucide="key-round"></i>
+            Connect API
+          </button>
+        </nav>
+      </aside>
+
+      <aside class="sidebar view-panel active" id="scrapper-view">
+        <form id="search-form" class="search-panel">
+          <div class="panel-heading">
+            <strong>Find businesses</strong>
+          </div>
+
+          <label for="query">Search query</label>
+          <div class="query-row">
+            <input id="query" name="query" type="search" value="pizza in Japan" autocomplete="off" required>
+            <button type="submit" class="icon-button primary" title="Search">
+              <i data-lucide="search"></i>
+            </button>
+          </div>
+
+          <div class="field-grid">
+            <div>
+              <label for="type">Type</label>
+              <select id="type" name="type">
+                <option value="">Any</option>
+                <option value="restaurant">Restaurant</option>
+                <option value="cafe">Cafe</option>
+                <option value="bar">Bar</option>
+                <option value="bakery">Bakery</option>
+                <option value="meal_takeaway">Takeaway</option>
+                <option value="store">Store</option>
+              </select>
+            </div>
+            <div>
+              <label for="min-rating">Min rating</label>
+              <select id="min-rating" name="min-rating">
+                <option value="">Any</option>
+                <option value="3.5">3.5+</option>
+                <option value="4">4.0+</option>
+                <option value="4.5">4.5+</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <label class="switch">
+              <input id="open-now" name="open-now" type="checkbox">
+              <span></span>
+              Open now
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="load-more" class="secondary" disabled>
+              <i data-lucide="list-plus"></i>
+              Load more
+            </button>
+            <button type="button" id="clear-results" class="ghost">
+              <i data-lucide="rotate-ccw"></i>
+              Clear
+            </button>
+          </div>
+        </form>
+
+        <div class="stats-grid">
+          <div>
+            <span id="stat-count">0</span>
+            <p>places</p>
+          </div>
+          <div>
+            <span id="stat-rating">-</span>
+            <p>avg rating</p>
+          </div>
+        </div>
+
+        <div class="export-row">
+          <button type="button" id="export-csv" class="secondary" disabled>
+            <i data-lucide="file-spreadsheet"></i>
+            CSV
+          </button>
+          <button type="button" id="export-json" class="secondary" disabled>
+            <i data-lucide="braces"></i>
+            JSON
+          </button>
+        </div>
+
+        <p id="status" class="status">Add your API key, start the backend, and search.</p>
+      </aside>
+
+      <aside class="sidebar view-panel" id="connect-api-view" hidden>
+        <div class="panel-heading">
+          <span>Connect API</span>
+          <strong>Google Maps key</strong>
+        </div>
+
+        <div class="api-card">
+          <div class="api-status-row">
+            <div>
+              <label>Connection status</label>
+              <p id="api-current-status" class="api-copy">Checking API key status...</p>
+            </div>
+            <span id="api-status-pill" class="pill neutral">Unknown</span>
+          </div>
+
+          <label for="api-key">API key</label>
+          <div class="key-row">
+            <input id="api-key" type="password" autocomplete="off" placeholder="Paste your Google Maps API key">
+            <button type="button" id="toggle-api-key" class="icon-button secondary" title="Show API key">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+
+          <button type="button" id="test-api-key" class="primary wide-button">
+            <i data-lucide="shield-check"></i>
+            Test API and encrypt
+          </button>
+
+          <div class="api-metrics">
+            <div>
+              <label>Connected key</label>
+              <strong id="api-masked-key">-</strong>
+            </div>
+            <div>
+              <label>Connected date</label>
+              <strong id="api-connected-date">-</strong>
+            </div>
+            <div class="usage-card">
+              <div class="usage-heading">
+                <label>API usage</label>
+                <strong id="api-call-count">0 / 5000</strong>
+              </div>
+              <div class="usage-bar" aria-label="API usage">
+                <span id="api-usage-fill"></span>
+              </div>
+              <p id="api-usage-note">0% used</p>
+            </div>
+          </div>
+
+          <p id="api-message" class="status">A successful test saves the key encrypted on this computer.</p>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <section class="map-area">
+          <div id="map"></div>
+          <div id="map-empty" class="map-empty">
+            <i data-lucide="map"></i>
+            <span>Search results will appear on the map.</span>
+          </div>
+        </section>
+
+        <section class="results-area">
+          <div class="results-toolbar">
+            <h2>Results</h2>
+            <div class="filter-box">
+              <i data-lucide="filter"></i>
+              <input id="filter" type="search" placeholder="Filter visible results">
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Rating</th>
+                  <th>Reviews</th>
+                  <th>Phone</th>
+                  <th>Address</th>
+                  <th>Links</th>
+                </tr>
+              </thead>
+              <tbody id="results-body">
+                <tr class="empty-row">
+                  <td colspan="6">No places loaded yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

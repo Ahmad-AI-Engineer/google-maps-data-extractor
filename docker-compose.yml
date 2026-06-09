@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: Google_Maps_Tool_DB
+    environment:
+      POSTGRES_USER: gmaps
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_local_only}
+      POSTGRES_DB: gmaps
+    volumes:
+      - google_maps_tool_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gmaps -d gmaps"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    container_name: Google_Maps_Tool_Backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATA_DIR: /app/data
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+      GOOGLE_MAPS_BROWSER_KEY: ${GOOGLE_MAPS_BROWSER_KEY:-}
+      DATABASE_URL: postgresql://gmaps:${POSTGRES_PASSWORD:-changeme_local_only}@postgres:5432/gmaps
+    volumes:
+      - google_maps_tool_backend_data:/app/data
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: ./frontend
+    container_name: Google_Maps_Tool_UI
+    depends_on:
+      - backend
+    ports:
+      - "8006:80"
+    restart: unless-stopped
+
+volumes:
+  google_maps_tool_backend_data:
+  google_maps_tool_postgres_data:

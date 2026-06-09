@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.log
+.env
+.google_maps_key.enc
+server.fatal.log
