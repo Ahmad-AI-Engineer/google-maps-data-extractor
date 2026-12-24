@@ -1,60 +1,77 @@
-# Google Maps Data Viewer
+# Google Maps Data Extractor
 
-A small local app for searching Google Places, plotting results on Google Maps, reviewing business details, and exporting visible results as CSV or JSON.
+A local web app for searching Google Places, plotting results on an interactive map, reviewing business details, and exporting data as CSV or JSON.
 
-## Setup
+```
+Browser (port 8006)
+        ↓ /api/*
+    FastAPI backend
+        ↓
+    Google Places API → Google Maps JavaScript API
+```
 
-### Docker
+---
 
-Start both containers:
+## Tech Stack
 
-```powershell
+| Layer | Technology |
+|---|---|
+| Backend | Python, FastAPI (no framework deps) |
+| Frontend | Vanilla JS, Google Maps JavaScript API |
+| Auth | API key encrypted with Windows DPAPI (or env var) |
+| Deployment | Docker Compose or local Python |
+
+---
+
+## Quickstart
+
+```bash
+# Docker (recommended)
 docker compose up --build
+# Open http://localhost:8006
+
+# Local Python
+cd backend && python app.py
+# Open http://localhost:3000
 ```
 
-Open:
+On first run → go to **Connect API**, paste your Google Maps API key, click **Test API and encrypt**.
 
-```text
-http://localhost:8006
-```
+---
 
-Containers:
+## Features
 
-- `Google_Maps_Tool_UI`
-- `Google_Maps_Tool_Backend`
+- **Search** — text search across Google Places (up to 60 results per query)
+- **Map** — interactive pin map with business markers
+- **Detail view** — name, address, rating, phone, hours
+- **Export** — download visible results as CSV or JSON
+- **Secure key storage** — API key encrypted with Windows DPAPI, never stored plain
 
-The UI container exposes port `8006`. It proxies `/api/*` to the backend container.
+---
 
-### Local Python
+## Required Google Cloud APIs
 
-1. Start the app:
+- Places API
+- Maps JavaScript API
 
-   ```powershell
-   cd backend
-   python app.py
-   ```
+---
 
-2. Open `http://localhost:3000`.
+## Configuration
 
-3. Go to `Connect API`, paste your Google Maps API key, and click `Test API and encrypt`.
+| Variable | Description |
+|---|---|
+| `GOOGLE_MAPS_API_KEY` | Server-side Places API key |
+| `GOOGLE_MAPS_BROWSER_KEY` | Browser-side Maps JS key (optional, falls back to above) |
+| `PORT` | Backend port (default `3000`) |
 
-   A successful test stores the key encrypted at `backend/.google_maps_key.enc`. On Windows, the app uses Windows DPAPI so the encrypted key is bound to your Windows user account. Connecting another key replaces the previous saved key in this app, resets the connected date, and resets the backend API call count.
-
-You can still use an env file instead:
-
-   ```env
-   GOOGLE_MAPS_API_KEY=your_server_side_places_api_key
-   GOOGLE_MAPS_BROWSER_KEY=your_browser_restricted_maps_js_key
-   PORT=3000
-   ```
-
-   `GOOGLE_MAPS_BROWSER_KEY` is optional. If you leave it empty, the app uses `GOOGLE_MAPS_API_KEY` to load the map in the browser.
-
-Enable these APIs in Google Cloud for the key or keys:
-
-   - Places API
-   - Maps JavaScript API
+---
 
 ## Notes
 
-Google Places Text Search returns paginated matching places, not a guaranteed exhaustive database export. Google currently documents a maximum of 60 Text Search results across all pages for a single query, so use more targeted queries if you need broader coverage.
+Google Places Text Search returns at most 60 results per query. Use specific queries for broader coverage.
+
+---
+
+## License
+
+MIT
